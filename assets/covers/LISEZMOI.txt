@@ -1,0 +1,7 @@
+Dépose ici les pochettes du lecteur de musique (images carrées, 300 x 300 px suffisent) :
+
+  gta-v.jpg            -> Welcome to Los Santos (GTA V)
+  gta-iv.jpg           -> Theme Song (GTA IV)
+  gta-san-andreas.jpg  -> Official Theme (GTA San Andreas)
+
+Sans image, le lecteur affiche une vignette provisoire aux couleurs du jeu.

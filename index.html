@@ -23,12 +23,12 @@
   <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="stylesheet" href="style.css?v=premium-1">
+  <link rel="stylesheet" href="style.css?v=premium-3">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
   <script>document.documentElement.classList.add("js");</script>
-  <script src="js/app.js?v=premium-1" defer></script>
-  <script src="particles.js?v=premium-1" defer></script>
-  <script type="module" src="js/gift3d.js?v=premium-1"></script>
+  <script src="js/app.js?v=premium-3" defer></script>
+  <script src="particles.js?v=premium-3" defer></script>
+  <script type="module" src="js/gift3d.js?v=premium-3"></script>
 </head>
 <body>
   <canvas class="svp-particles" aria-hidden="true"></canvas>
@@ -195,6 +195,38 @@
           </a>
         </li>
         <li data-reveal data-reveal-delay="3">
+          <a class="offer" href="https://www.backmarket.fr/fr-fr/p/playstation-5-slim" target="_blank" rel="noopener noreferrer">
+            <span class="offer-spot" aria-hidden="true"></span>
+            <span class="offer-thumb"><img class="offer-image" src="assets/ps5-slim-thumb.png" width="96" height="107" alt="" loading="lazy"></span>
+            <span class="offer-product">
+              <strong>PS5 Slim</strong>
+              <span class="offer-detail">Reconditionnée · Garantie 12 mois</span>
+              <span class="offer-merchant">Back Market <span aria-hidden="true">↗</span></span>
+            </span>
+            <span class="offer-value">
+              <span class="offer-from">dès</span>
+              <strong><span class="count" data-count="493.21" data-decimals="2">493,21</span>&nbsp;€</strong>
+              <span class="offer-detail">Prix selon l’état</span>
+            </span>
+          </a>
+        </li>
+        <li data-reveal data-reveal-delay="4">
+          <a class="offer" href="https://www.backmarket.fr/fr-fr/p/playstation-5" target="_blank" rel="noopener noreferrer">
+            <span class="offer-spot" aria-hidden="true"></span>
+            <span class="offer-thumb"><img class="offer-image" src="assets/ps5-standard-thumb.png" width="96" height="107" alt="" loading="lazy"></span>
+            <span class="offer-product">
+              <strong>PS5 Standard</strong>
+              <span class="offer-detail">Reconditionnée · Garantie 12 mois</span>
+              <span class="offer-merchant">Back Market <span aria-hidden="true">↗</span></span>
+            </span>
+            <span class="offer-value">
+              <span class="offer-from">dès</span>
+              <strong><span class="count" data-count="480" data-decimals="0">480</span>&nbsp;€</strong>
+              <span class="offer-detail">Prix selon l’état</span>
+            </span>
+          </a>
+        </li>
+        <li data-reveal data-reveal-delay="5">
           <a class="offer offer--watch" href="https://www.playstation.com/fr-fr/ps5/certified-refurbished/product/PSD001-PSDE01840_63-PS5GRADEDCEC7XZE/" target="_blank" rel="noopener noreferrer">
             <span class="offer-spot" aria-hidden="true"></span>
             <span class="offer-thumb"><img class="offer-image" src="assets/ps5-standard-thumb.png" width="96" height="107" alt="" loading="lazy"></span>
@@ -210,7 +242,7 @@
           </a>
         </li>
       </ul>
-      <p class="offer-note" data-reveal data-reveal-delay="4">Lecteur inclus. Prix et stocks relevés le <time datetime="2026-11-14">14 novembre</time>.</p>
+      <p class="offer-note" data-reveal data-reveal-delay="6">Toutes sous 570&nbsp;€. Prix relevés le <time datetime="2026-11-14">14 novembre</time> (Carrefour, PlayStation Direct) et le <time datetime="2026-12-01">1<sup>er</sup> décembre</time> (Back Market) : ils peuvent avoir bougé depuis.</p>
       <p class="offer-return" data-reveal data-reveal-delay="5"><a class="button magnetic" href="#ps5" data-return-focus="voir-offres">Retour à la PS5 <span class="arrow arrow--up" aria-hidden="true">↑</span></a></p>
     </section>
 
@@ -243,30 +275,66 @@
     <img alt="">
   </dialog>
 
-  <details class="theme-player" hidden>
-    <summary>
-      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span class="theme-summary-label">Musique</span>
-    </summary>
-    <div class="theme-panel">
-      <label for="theme-track">Musique de fond</label>
-      <select id="theme-track">
-        <option value="0">GTA V · Welcome to Los Santos</option>
-        <option value="1">GTA IV · Theme Song</option>
-        <option value="2">GTA San Andreas · Official Theme</option>
-      </select>
-      <div class="theme-actions">
-        <button class="theme-toggle" type="button">Lecture</button>
-        <button class="theme-mute" type="button" aria-pressed="false">Couper le son</button>
+  <!-- Lecteur façon Dynamic Island -->
+  <div class="island" data-state="compact" hidden>
+    <div class="island-shell">
+      <button class="island-pill" type="button" aria-expanded="false" aria-controls="island-panel">
+        <span class="island-cover island-cover--mini" aria-hidden="true"><span class="cover-fallback"></span><img alt=""></span>
+        <span class="island-peek" aria-hidden="true">
+          <span class="island-peek-label">En lecture</span>
+          <span class="island-peek-title"></span>
+        </span>
+        <span class="island-idle" aria-hidden="true">Musique</span>
+        <span class="island-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="visually-hidden island-pill-label">Ouvrir le lecteur de musique</span>
+      </button>
+
+      <div class="island-panel" id="island-panel" role="region" aria-label="Lecteur de musique">
+        <div class="island-now">
+          <span class="island-cover island-cover--big" aria-hidden="true"><span class="cover-fallback"></span><img alt=""></span>
+          <div class="island-meta">
+            <p class="island-game"></p>
+            <p class="island-title"></p>
+          </div>
+          <span class="island-wave island-wave--big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <button class="island-collapse" type="button" aria-label="Réduire le lecteur">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="island-progress">
+          <span class="island-time" data-time="current">0:00</span>
+          <input class="island-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position dans le morceau">
+          <span class="island-time" data-time="total">--:--</span>
+        </div>
+
+        <div class="island-controls">
+          <button class="island-btn" type="button" data-action="prev" aria-label="Morceau précédent">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+          </button>
+          <button class="island-btn island-btn--play theme-toggle" type="button" aria-label="Lecture">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+          </button>
+          <button class="island-btn" type="button" data-action="next" aria-label="Morceau suivant">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+          </button>
+        </div>
+
+        <div class="island-volume">
+          <button class="island-btn island-btn--small theme-mute" type="button" aria-pressed="false" aria-label="Couper le son">
+            <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 9h4l5-4v14l-5-4H4z"/></svg>
+            <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <input id="theme-volume" type="range" min="0" max="100" value="25" step="1" aria-label="Volume">
+          <output id="theme-volume-value" for="theme-volume">25 %</output>
+        </div>
+
+        <ul class="island-tracks" aria-label="Choisir une musique"></ul>
+        <p class="theme-status" role="status"></p>
       </div>
-      <div class="theme-volume-label">
-        <label for="theme-volume">Volume</label>
-        <output id="theme-volume-value" for="theme-volume">25 %</output>
-      </div>
-      <input id="theme-volume" type="range" min="0" max="100" value="25" step="1">
-      <p class="theme-status" role="status"></p>
     </div>
-  </details>
+  </div>
   <audio id="theme-audio" preload="none"></audio>
 </body>
 </html>

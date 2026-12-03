@@ -5,29 +5,93 @@
   const plainClick = (event) => !(event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
 
   /* ---------------------------------------------------------------
-   * Musique (repris de la version d'origine)
+   * Musique : lecteur façon Dynamic Island
+   * Pour afficher les vraies pochettes, dépose tes images dans
+   * assets/covers/ avec ces noms (carrées, 300 × 300 px suffisent).
    * ------------------------------------------------------------- */
+  const themeTracks = [
+    { src: "assets/gta-theme.mp3", title: "Welcome to Los Santos", game: "Grand Theft Auto V", short: "V", cover: "assets/covers/gta-v.jpg", tint: "#7fd08a", tint2: "#2f6d3a" },
+    { src: "assets/gta-iv-theme.mp3", title: "Theme Song", game: "Grand Theft Auto IV", short: "IV", cover: "assets/covers/gta-iv.jpg", tint: "#d9b77a", tint2: "#5c4a2c" },
+    { src: "assets/gta-san-andreas-theme.mp3", title: "Official Theme", game: "Grand Theft Auto: San Andreas", short: "SA", cover: "assets/covers/gta-san-andreas.jpg", tint: "#ffb066", tint2: "#7a3b1c" },
+  ];
+  const island = document.querySelector(".island");
+  const shell = island.querySelector(".island-shell");
+  const islandPill = island.querySelector(".island-pill");
+  const pillLabel = island.querySelector(".island-pill-label");
+  const panel = island.querySelector(".island-panel");
   const themeAudio = document.getElementById("theme-audio");
-  const themeToggle = document.querySelector(".theme-toggle");
-  const themePlayer = document.querySelector(".theme-player");
-  const themeSelect = document.getElementById("theme-track");
-  const themeMute = document.querySelector(".theme-mute");
+  const themeToggle = island.querySelector(".theme-toggle");
+  const themeMute = island.querySelector(".theme-mute");
   const themeVolume = document.getElementById("theme-volume");
   const themeVolumeValue = document.getElementById("theme-volume-value");
-  const themeStatus = document.querySelector(".theme-status");
-  const themeTracks = ["assets/gta-theme.mp3", "assets/gta-iv-theme.mp3", "assets/gta-san-andreas-theme.mp3"];
+  const themeStatus = island.querySelector(".theme-status");
+  const seek = island.querySelector(".island-seek");
+  const timeCurrent = island.querySelector('[data-time="current"]');
+  const timeTotal = island.querySelector('[data-time="total"]');
+  const trackList = island.querySelector(".island-tracks");
   let themeTrackIndex = 0;
   let themeEnabled = true;
-  themeAudio.src = themeTracks[themeTrackIndex];
-  themeAudio.volume = 0.25;
-  themePlayer.hidden = false;
+  let peekTimer = 0;
+  let seeking = false;
+
+  // Pochettes : l'image si elle existe, sinon une vignette provisoire aux couleurs du jeu.
+  function fillCover(cover, track) {
+    cover.style.setProperty("--tint", track.tint);
+    cover.style.setProperty("--tint2", track.tint2);
+    cover.querySelector(".cover-fallback").textContent = track.short;
+    const img = cover.querySelector("img");
+    cover.classList.remove("has-image");
+    img.onload = () => cover.classList.add("has-image");
+    img.onerror = () => cover.classList.remove("has-image");
+    if (img.getAttribute("src") !== track.cover) img.src = track.cover;
+    else if (img.complete && img.naturalWidth) cover.classList.add("has-image");
+  }
+
+  trackList.innerHTML = themeTracks.map((track, i) => `
+    <li><button class="island-track" type="button" data-index="${i}">
+      <span class="island-cover island-cover--list" aria-hidden="true"><span class="cover-fallback"></span><img alt=""></span>
+      <span class="island-track-text"><b>${track.title}</b><small>${track.game}</small></span>
+      <span class="island-track-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button></li>`).join("");
+  trackList.querySelectorAll(".island-track").forEach((button, i) => fillCover(button.querySelector(".island-cover"), themeTracks[i]));
+
+  function syncTrack() {
+    const track = themeTracks[themeTrackIndex];
+    island.style.setProperty("--tint", track.tint);
+    island.querySelectorAll(".island-cover--mini, .island-cover--big").forEach((cover) => fillCover(cover, track));
+    island.querySelector(".island-game").textContent = track.game;
+    island.querySelector(".island-title").textContent = track.title;
+    island.querySelector(".island-peek-title").textContent = track.title;
+    trackList.querySelectorAll(".island-track").forEach((button, i) => {
+      button.classList.toggle("is-current", i === themeTrackIndex);
+      if (i === themeTrackIndex) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+    pillLabel.textContent = `${islandPill.getAttribute("aria-expanded") === "true" ? "Fermer" : "Ouvrir"} le lecteur de musique, ${track.game} : ${track.title}`;
+  }
+
+  function loadTrack(index, autoplay) {
+    themeTrackIndex = (index + themeTracks.length) % themeTracks.length;
+    themeAudio.src = themeTracks[themeTrackIndex].src;
+    themeStatus.textContent = "";
+    seek.value = "0";
+    timeCurrent.textContent = "0:00";
+    timeTotal.textContent = "--:--";
+    syncTrack();
+    syncThemeToggle();
+    if (autoplay) playTheme();
+  }
 
   function syncThemeToggle() {
-    themeToggle.textContent = themeAudio.paused ? "Lecture" : "Pause";
-    page.classList.toggle("is-playing", !themeAudio.paused);
+    const playing = !themeAudio.paused;
+    themeToggle.setAttribute("aria-label", playing ? "Pause" : "Lecture");
+    island.classList.toggle("is-playing", playing);
+    page.classList.toggle("is-playing", playing);
   }
+
   function playTheme() {
     themeStatus.textContent = "";
+    startAnalyser();
     themeAudio.play().catch((error) => {
       if (error.name === "AbortError") return;
       syncThemeToggle();
@@ -36,35 +100,113 @@
         : "Appuyez sur Lecture pour lancer la musique.";
     });
   }
-  themeAudio.addEventListener("play", syncThemeToggle);
-  themeAudio.addEventListener("pause", syncThemeToggle);
-  themeAudio.addEventListener("ended", () => {
-    themeTrackIndex = (themeTrackIndex + 1) % themeTracks.length;
-    themeSelect.value = String(themeTrackIndex);
-    themeAudio.src = themeTracks[themeTrackIndex];
-    if (themeEnabled) playTheme();
+
+  // Taille animée de l'île : on mesure le contenu de l'état visé et on interpole.
+  function sizeIsland() {
+    const state = island.dataset.state;
+    const target = state === "expanded" ? panel : islandPill;
+    shell.style.width = `${target.scrollWidth}px`;
+    shell.style.height = `${target.scrollHeight}px`;
+  }
+
+  function setState(state) {
+    island.dataset.state = state;
+    islandPill.setAttribute("aria-expanded", String(state === "expanded"));
+    panel.inert = state !== "expanded";
+    syncTrack();
+    requestAnimationFrame(sizeIsland);
+  }
+
+  // Petite notification « En lecture » quand un morceau démarre, comme une activité en direct.
+  function peek() {
+    if (island.dataset.state === "expanded") return;
+    clearTimeout(peekTimer);
+    setState("peek");
+    peekTimer = setTimeout(() => island.dataset.state === "peek" && setState("compact"), 3200);
+  }
+
+  islandPill.addEventListener("click", () => {
+    clearTimeout(peekTimer);
+    setState("expanded");
+    island.querySelector(".island-collapse").focus({ preventScroll: true });
   });
-  themeAudio.addEventListener("error", () => {
-    syncThemeToggle();
-    themeStatus.textContent = "Musique indisponible. Essayez un autre thème.";
+  island.querySelector(".island-collapse").addEventListener("click", () => {
+    setState("compact");
+    islandPill.focus({ preventScroll: true });
   });
+  document.addEventListener("pointerdown", (event) => {
+    if (island.dataset.state === "expanded" && !island.contains(event.target)) setState("compact");
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && island.dataset.state === "expanded") {
+      setState("compact");
+      islandPill.focus();
+    }
+  });
+  window.addEventListener("resize", sizeIsland);
+
   themeToggle.addEventListener("click", () => {
     themeEnabled = themeAudio.paused;
     if (themeEnabled) playTheme();
     else themeAudio.pause();
   });
-  themeSelect.addEventListener("change", () => {
-    const wasPlaying = !themeAudio.paused;
-    themeTrackIndex = Number(themeSelect.value);
-    themeAudio.src = themeTracks[themeTrackIndex];
-    themeStatus.textContent = "";
-    syncThemeToggle();
-    if (wasPlaying) playTheme();
+  island.querySelector('[data-action="prev"]').addEventListener("click", () => {
+    if (themeAudio.currentTime > 3) {
+      themeAudio.currentTime = 0;
+      return;
+    }
+    loadTrack(themeTrackIndex - 1, themeEnabled);
   });
+  island.querySelector('[data-action="next"]').addEventListener("click", () => loadTrack(themeTrackIndex + 1, themeEnabled));
+  trackList.addEventListener("click", (event) => {
+    const button = event.target.closest(".island-track");
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (index === themeTrackIndex) {
+      if (themeAudio.paused) {
+        themeEnabled = true;
+        playTheme();
+      }
+      return;
+    }
+    themeEnabled = true;
+    loadTrack(index, true);
+  });
+
+  themeAudio.addEventListener("play", () => {
+    syncThemeToggle();
+    peek();
+  });
+  themeAudio.addEventListener("pause", syncThemeToggle);
+  themeAudio.addEventListener("ended", () => loadTrack(themeTrackIndex + 1, themeEnabled));
+  themeAudio.addEventListener("error", () => {
+    syncThemeToggle();
+    themeStatus.textContent = "Musique indisponible. Essayez un autre thème.";
+  });
+
+  const formatTime = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "--:--");
+  themeAudio.addEventListener("loadedmetadata", () => (timeTotal.textContent = formatTime(themeAudio.duration)));
+  themeAudio.addEventListener("timeupdate", () => {
+    if (seeking || !themeAudio.duration) return;
+    const ratio = themeAudio.currentTime / themeAudio.duration;
+    seek.value = String(Math.round(ratio * 1000));
+    seek.style.setProperty("--v", `${ratio * 100}%`);
+    timeCurrent.textContent = formatTime(themeAudio.currentTime);
+  });
+  seek.addEventListener("input", () => {
+    seeking = true;
+    seek.style.setProperty("--v", `${seek.value / 10}%`);
+    if (themeAudio.duration) timeCurrent.textContent = formatTime((seek.value / 1000) * themeAudio.duration);
+  });
+  seek.addEventListener("change", () => {
+    if (themeAudio.duration) themeAudio.currentTime = (seek.value / 1000) * themeAudio.duration;
+    seeking = false;
+  });
+
   function syncThemeVolume() {
     const silent = themeAudio.muted || themeAudio.volume === 0;
     themeMute.setAttribute("aria-pressed", String(silent));
-    themeMute.textContent = silent ? "Activer le son" : "Couper le son";
+    themeMute.setAttribute("aria-label", silent ? "Activer le son" : "Couper le son");
     themeVolumeValue.textContent = `${Math.round(themeAudio.volume * 100)} %`;
     themeVolume.style.setProperty("--v", `${themeAudio.muted ? 0 : themeAudio.volume * 100}%`);
   }
@@ -86,7 +228,49 @@
     syncThemeVolume();
   });
   themeAudio.addEventListener("volumechange", syncThemeVolume);
+
+  // Égaliseur branché sur le vrai son (sur un site en http/https seulement).
+  const waveBars = [...island.querySelectorAll(".island-wave i")];
+  let analyser = null, freq = null, waveFrame = 0;
+  function startAnalyser() {
+    if (analyser || !/^https?:$/.test(location.protocol) || reducedMotion.matches) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaElementSource(themeAudio);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.78;
+      source.connect(analyser);
+      analyser.connect(ctx.destination);
+      freq = new Uint8Array(analyser.frequencyBinCount);
+      island.classList.add("has-analyser");
+      if (ctx.state === "suspended") ctx.resume();
+      const draw = () => {
+        waveFrame = requestAnimationFrame(draw);
+        if (themeAudio.paused || document.hidden) {
+          waveBars.forEach((bar) => (bar.style.transform = "scaleY(.25)"));
+          return;
+        }
+        analyser.getByteFrequencyData(freq);
+        const bands = [1, 3, 5, 8, 12];
+        waveBars.forEach((bar, i) => {
+          const v = freq[bands[i % 5]] / 255;
+          bar.style.transform = `scaleY(${(0.22 + v * 0.95).toFixed(3)})`;
+        });
+      };
+      waveFrame = requestAnimationFrame(draw);
+    } catch {
+      analyser = null;
+    }
+  }
+
+  themeAudio.volume = 0.25;
+  loadTrack(0, false);
   syncThemeVolume();
+  island.hidden = false;
+  setState("compact");
+  if (document.fonts) document.fonts.ready.then(sizeIsland);
 
   /* ---------------------------------------------------------------
    * Titres découpés mot par mot
@@ -397,6 +581,106 @@
     scene.style.setProperty("--sx", "0");
     scene.style.setProperty("--sy", "0");
   });
+
+  /* ---------------------------------------------------------------
+   * GTA VI : les cases tombent une par une, puis le V, le I et le titre
+   * ------------------------------------------------------------- */
+  (() => {
+    const artWrap = document.querySelector(".gta-art-wrap");
+    const art = artWrap?.querySelector(".gta-art");
+    if (!artWrap || !art) return;
+    const supportsMask = CSS.supports("mask-image", "url(x.png)") || CSS.supports("-webkit-mask-image", "url(x.png)");
+    if (reducedMotion.matches || !supportsMask || !("animate" in Element.prototype)) {
+      artWrap.classList.add("is-built");
+      return;
+    }
+
+    const W = 1194, H = 674;
+    const pct = (v, total) => `${((v / total) * 100).toFixed(3)}%`;
+    // Cases de l'illustration [gauche, haut, droite, bas] en pixels, dans l'ordre de chute.
+    const panels = [
+      [246, 0, 606, 384], [606, 0, 947, 268], [0, 0, 246, 301],
+      [742, 268, 947, 674], [947, 0, 1194, 356], [246, 384, 507, 674],
+      [0, 301, 246, 674], [507, 384, 742, 674], [947, 356, 1194, 674],
+    ];
+    // Le V, puis le I, puis « grand theft auto » : [masque, haut, bas]
+    const logo = [["mask-v", 213, 519], ["mask-i", 213, 521], ["mask-titre", 238, 470]];
+
+    const build = document.createElement("div");
+    build.className = "gta-build";
+    build.setAttribute("aria-hidden", "true");
+    build.style.setProperty("--art", `url("${art.getAttribute("src")}")`);
+
+    const layer = (mask) => {
+      const el = document.createElement("div");
+      el.className = "gta-layer";
+      el.style.setProperty("--mask", `url("assets/gta-build/${mask}.png")`);
+      build.append(el);
+      return el;
+    };
+
+    const panelEls = panels.map(([l, t, r, b]) => {
+      const el = layer("mask-cases");
+      el.classList.add("gta-layer--panel");
+      el.style.clipPath = `inset(${pct(t, H)} ${pct(W - r, W)} ${pct(H - b, H)} ${pct(l, W)})`;
+      el.style.transformOrigin = `${pct((l + r) / 2, W)} ${pct((t + b) / 2, H)}`;
+      return el;
+    });
+    const logoEls = logo.map(([mask, top, bottom]) => {
+      const el = layer(mask);
+      el.classList.add("gta-layer--logo");
+      el.style.clipPath = `inset(${pct(bottom, H)} 0 0 0)`;
+      return { el, top, bottom };
+    });
+
+    artWrap.append(build);
+    artWrap.classList.add("is-armed");
+
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function run() {
+      artWrap.classList.add("is-building");
+      const STEP = 150, FALL = 820;
+      const falls = panelEls.map((el, i) => {
+        const side = i % 2 ? 1 : -1;
+        const anim = el.animate([
+          { transform: `perspective(1000px) translate3d(${side * (18 + i * 4)}px, ${-30 - (i % 3) * 14}px, 620px) rotateX(-16deg) rotateZ(${side * (4 + (i % 4) * 2)}deg)`, opacity: 0, filter: "blur(14px) brightness(1.7)" },
+          { opacity: 1, offset: 0.3 },
+          { transform: "perspective(1000px) translate3d(0, 0, -16px) rotateX(0) rotateZ(0)", filter: "blur(0) brightness(1.18)", offset: 0.78 },
+          { transform: "perspective(1000px) translate3d(0, 0, 0)", opacity: 1, filter: "blur(0) brightness(1)" },
+        ], { duration: FALL, delay: i * STEP, easing: "cubic-bezier(.5, 0, .25, 1)", fill: "both" });
+        // Petite secousse à chaque impact
+        setTimeout(() => build.animate(
+          [{ translate: "0 0" }, { translate: "0 4px" }, { translate: "0 -1.5px" }, { translate: "0 0" }],
+          { duration: 230, easing: "ease-out" }
+        ), i * STEP + FALL * 0.78);
+        return anim.finished;
+      });
+      await Promise.all(falls);
+      await wait(120);
+
+      const rises = logoEls.map(({ el, top, bottom }, i) => el.animate([
+        { clipPath: `inset(${pct(bottom, H)} 0 0 0)`, transform: "translateY(22px)", filter: "brightness(2.2) saturate(1.3)" },
+        { clipPath: `inset(${pct(top - 6, H)} 0 0 0)`, transform: "translateY(0)", filter: "brightness(1) saturate(1)" },
+      ], { duration: 900, delay: i * 520, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" }).finished);
+      await Promise.all(rises);
+
+      // L'image d'origine reprend la main, sans raccord visible.
+      art.style.transition = "opacity .5s ease";
+      artWrap.classList.remove("is-armed");
+      artWrap.classList.add("is-built");
+      await wait(520);
+      build.remove();
+      artWrap.classList.remove("is-building");
+    }
+
+    const trigger = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      trigger.disconnect();
+      run();
+    }, { threshold: 0.35 });
+    trigger.observe(artWrap);
+  })();
 
   /* ---------------------------------------------------------------
    * Compte à rebours jusqu'à Noël
