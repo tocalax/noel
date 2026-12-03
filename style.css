@@ -1231,10 +1231,25 @@ h1, h2, p, figure {
 .gta-layer {
   position: absolute;
   inset: 0;
+  will-change: transform, opacity;
+}
+
+.gta-layer--panel {
+  background: var(--cases) center / 100% 100% no-repeat;
+}
+
+/* Le logo se pose par-dessus les cases, avec une ombre portée */
+.gta-logo {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 14px 22px rgb(20 0 40 / .55));
+}
+
+.gta-layer--logo {
   background: var(--art) center / 100% 100% no-repeat;
   -webkit-mask: var(--mask) center / 100% 100% no-repeat;
   mask: var(--mask) center / 100% 100% no-repeat;
-  will-change: transform, opacity;
+  transform-origin: 50% 100%;
 }
 
 .gta-layer--panel {

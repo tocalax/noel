@@ -597,51 +597,54 @@
 
     const W = 1194, H = 674;
     const pct = (v, total) => `${((v / total) * 100).toFixed(3)}%`;
-    // Cases de l'illustration [gauche, haut, droite, bas] en pixels, dans l'ordre de chute (numéros d'Axel).
+    // Cases de l'illustration (polygones en pixels), dans l'ordre de chute choisi par Axel.
+    // Les cases utilisent une version de l'image où la zone sous le logo est reconstituée :
+    // elles arrivent entières, et le logo vient se poser par-dessus.
     const panels = [
-      [0, 0, 246, 301],      // 1 hélicoptère
-      [947, 356, 1194, 674], // 2 la moto
-      [246, 0, 606, 384],    // 3 le couple
-      [246, 384, 507, 674],  // 4 la voiture
-      [0, 301, 246, 674],    // 5 la plage
-      [947, 0, 1194, 356],   // 6 l'homme au fusil
-      [606, 0, 947, 268],    // 7 le bateau
-      [742, 268, 947, 674],  // 8 l'homme aux lunettes
-      [507, 384, 742, 674],  // 9 l'alligator
+      [[0, 0], [246, 0], [246, 301], [0, 301]],                                     // 1 hélicoptère
+      [[947, 356], [1194, 356], [1194, 674], [947, 674]],                           // 2 la moto
+      [[246, 0], [606, 0], [606, 384], [246, 384]],                                 // 3 le couple
+      [[246, 384], [507, 384], [507, 674], [246, 674]],                             // 4 la voiture
+      [[0, 301], [246, 301], [246, 674], [0, 674]],                                 // 5 la plage
+      [[947, 0], [1194, 0], [1194, 356], [947, 356]],                               // 6 l'homme au fusil
+      [[606, 0], [947, 0], [947, 268], [606, 268]],                                 // 7 le bateau
+      [[606, 268], [947, 268], [947, 674], [742, 674], [742, 384], [606, 384]],     // 8 l'homme aux lunettes
+      [[507, 384], [742, 384], [742, 674], [507, 674]],                             // 9 l'alligator
     ];
-
     // Le V, puis le I, puis « grand theft auto » : [masque, haut, bas]
-    const logo = [["mask-v", 213, 519], ["mask-i", 213, 521], ["mask-titre", 238, 470]];
+    const logo = [["mask-v", 213, 519], ["mask-i", 213, 525], ["mask-titre", 238, 470]];
 
     const build = document.createElement("div");
     build.className = "gta-build";
     build.setAttribute("aria-hidden", "true");
     build.style.setProperty("--art", `url("${art.getAttribute("src")}")`);
+    build.style.setProperty("--cases", 'url("assets/gta-build/cases.webp")');
+    const logoBox = document.createElement("div");
+    logoBox.className = "gta-logo";
 
-    const layer = (mask) => {
+    const panelEls = panels.map((poly) => {
       const el = document.createElement("div");
-      el.className = "gta-layer";
-      el.style.setProperty("--mask", `url("assets/gta-build/${mask}.png")`);
+      el.className = "gta-layer gta-layer--panel";
+      el.style.clipPath = `polygon(${poly.map(([x, y]) => `${pct(x, W)} ${pct(y, H)}`).join(", ")})`;
+      const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+      el.style.transformOrigin = `${pct((Math.min(...xs) + Math.max(...xs)) / 2, W)} ${pct((Math.min(...ys) + Math.max(...ys)) / 2, H)}`;
       build.append(el);
-      return el;
-    };
-
-    const panelEls = panels.map(([l, t, r, b]) => {
-      const el = layer("mask-cases");
-      el.classList.add("gta-layer--panel");
-      el.style.clipPath = `inset(${pct(t, H)} ${pct(W - r, W)} ${pct(H - b, H)} ${pct(l, W)})`;
-      el.style.transformOrigin = `${pct((l + r) / 2, W)} ${pct((t + b) / 2, H)}`;
       return el;
     });
     const logoEls = logo.map(([mask, top, bottom]) => {
-      const el = layer(mask);
-      el.classList.add("gta-layer--logo");
+      const el = document.createElement("div");
+      el.className = "gta-layer gta-layer--logo";
+      el.style.setProperty("--mask", `url("assets/gta-build/${mask}.png")`);
       el.style.clipPath = `inset(${pct(bottom, H)} 0 0 0)`;
+      logoBox.append(el);
       return { el, top, bottom };
     });
+    build.append(logoBox);
 
     artWrap.append(build);
     artWrap.classList.add("is-armed");
+    // Précharge l'image des cases pour qu'elle soit prête au moment de la chute.
+    new Image().src = "assets/gta-build/cases.webp";
 
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -671,8 +674,8 @@
       await wait(300);
 
       const rises = logoEls.map(({ el, top, bottom }, i) => el.animate([
-        { clipPath: `inset(${pct(bottom, H)} 0 0 0)`, transform: "translateY(22px)", filter: "brightness(2.2) saturate(1.3)" },
-        { clipPath: `inset(${pct(top - 6, H)} 0 0 0)`, transform: "translateY(0)", filter: "brightness(1) saturate(1)" },
+        { clipPath: `inset(${pct(bottom, H)} 0 0 0)`, transform: "translateY(26px) scale(1.04)", filter: "brightness(2) saturate(1.3)" },
+        { clipPath: `inset(${pct(top - 8, H)} 0 0 0)`, transform: "translateY(0) scale(1)", filter: "brightness(1) saturate(1)" },
       ], { duration: 1200, delay: i * 750, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" }).finished);
       await Promise.all(rises);
 
