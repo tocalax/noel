@@ -23,13 +23,17 @@
   <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="stylesheet" href="style.css?v=premium-9">
+  <link rel="stylesheet" href="style.css?v=premium-10">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
-  <script>document.documentElement.classList.add("js", "is-loading");</script>
-  <script src="js/app.js?v=premium-9" defer></script>
-  <script src="particles.js?v=premium-9" defer></script>
-  <script src="js/extras.js?v=premium-9" defer></script>
-  <script type="module" src="js/gift3d.js?v=premium-9"></script>
+  <script>
+    document.documentElement.classList.add("js", "is-loading");
+    try { if (sessionStorage.getItem("noel-vortex") === "1") document.documentElement.classList.add("vortex-arriving"); } catch (e) {}
+  </script>
+  <script src="js/vortex.js?v=premium-10" defer></script>
+  <script src="js/app.js?v=premium-10" defer></script>
+  <script src="particles.js?v=premium-10" defer></script>
+  <script src="js/extras.js?v=premium-10" defer></script>
+  <script type="module" src="js/gift3d.js?v=premium-10"></script>
 </head>
 <body>
   <div class="loader" aria-hidden="true">
@@ -236,7 +240,13 @@
         </li>
       </ul>
       <p class="offer-note" data-reveal data-reveal-delay="5">Que des PS5 Slim, toutes sous 570&nbsp;€. Prix relevés le <time datetime="2026-11-14">14 novembre</time> (Carrefour), le <time datetime="2026-12-01">1<sup>er</sup> décembre</time> (Back Market) et le <time datetime="2026-12-03">3 décembre</time> (PlayStation Direct) : ils peuvent avoir bougé depuis.</p>
-      <p class="offer-return" data-reveal data-reveal-delay="5"><a class="button magnetic" href="#ps5" data-return-focus="voir-offres">Retour à la PS5 <span class="arrow arrow--up" aria-hidden="true">↑</span></a></p>
+      <div class="offer-actions" data-reveal data-reveal-delay="5">
+        <a class="button button--glow more-button magnetic" href="offres.html" data-vortex data-cursor="Plus">
+          Voir plus d’offres
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </a>
+        <a class="text-link" href="#ps5" data-return-focus="voir-offres">Retour à la PS5 <span class="arrow arrow--up" aria-hidden="true">↑</span></a>
+      </div>
     </section>
 
     <!-- COMPTE À REBOURS -->

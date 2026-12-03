@@ -25,7 +25,11 @@
    * Écran de chargement
    * ------------------------------------------------------------- */
   const loader = document.querySelector(".loader");
-  if (loader) {
+  // Arrivée par le tourbillon de neige : pas d'écran de chargement en plus
+  if (loader && page.classList.contains("vortex-opening")) {
+    loader.remove();
+    page.classList.remove("is-loading");
+  } else if (loader) {
     const percent = loader.querySelector(".loader-percent");
     const bar = loader.querySelector(".loader-bar span");
     const started = performance.now();
