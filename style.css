@@ -27,6 +27,8 @@
   --blue: #a9caff;
   --ps-blue: #4f7dff;
   --pink: #ff7ab6;
+  --gold: #f4d79b;
+  --gold-deep: #c9984a;
   --stroke: #2a3750;
   --glass: rgb(20 31 52 / .55);
   --glass-stroke: rgb(169 202 255 / .14);
@@ -1424,8 +1426,21 @@ h1, h2, p, figure {
  * Offres
  * ---------------------------------------------------------------- */
 .offers {
+  position: relative;
   max-width: 1060px;
   padding-block: clamp(80px, 10vw, 140px) clamp(55px, 8vw, 110px);
+}
+
+.offers::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 10% -30% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 70% 55%, rgb(79 125 255 / .16), transparent 70%),
+    radial-gradient(30% 30% at 20% 75%, rgb(244 215 155 / .07), transparent 70%);
+  filter: blur(10px);
 }
 
 .offers h2 {
@@ -1633,6 +1648,12 @@ h1, h2, p, figure {
   background: linear-gradient(to bottom, var(--page), #0f1b35 50%, var(--page));
 }
 
+.countdown .eyebrow .dot {
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  color: var(--gold);
+}
+
 .countdown-glow {
   position: absolute;
   left: 50%;
@@ -1642,7 +1663,9 @@ h1, h2, p, figure {
   aspect-ratio: 2;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(79 125 255 / .28), transparent);
+  background:
+    radial-gradient(closest-side, rgb(244 215 155 / .12), transparent 60%),
+    radial-gradient(closest-side, rgb(79 125 255 / .26), transparent);
   filter: blur(30px);
   pointer-events: none;
 }
@@ -1701,7 +1724,8 @@ h1, h2, p, figure {
   font: 400 clamp(48px, 8vw, 120px)/1 var(--title);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.02em;
-  background: linear-gradient(180deg, #ffffff 30%, #a9caff);
+  filter: drop-shadow(0 0 22px rgb(244 215 155 / .28));
+  background: linear-gradient(180deg, #fff8ea 25%, var(--gold) 70%, var(--gold-deep));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1712,6 +1736,102 @@ h1, h2, p, figure {
   font-size: clamp(11px, 1.1vw, 13px);
   letter-spacing: .14em;
   text-transform: uppercase;
+}
+
+.cd-cell {
+  box-shadow: inset 0 1px rgb(255 255 255 / .08), 0 24px 50px -30px #000;
+}
+
+.cd-cell:last-child .cd-num {
+  animation: tick 1s ease-in-out infinite;
+}
+
+@keyframes tick {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .82; }
+}
+
+/* Guirlande lumineuse */
+.garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 110px;
+  pointer-events: none;
+}
+
+.garland svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.garland .wire {
+  fill: none;
+  stroke: #2b3550;
+  stroke-width: 2;
+}
+
+.garland .bulb {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: bulb 3.2s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+.garland .bulb-glow {
+  opacity: .55;
+  filter: blur(7px);
+}
+
+@keyframes bulb {
+  0%, 100% { opacity: 1; }
+  45% { opacity: .35; }
+  55% { opacity: .35; }
+}
+
+/* Mot de fin */
+.signoff {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(70px, 9vw, 120px);
+}
+
+.signoff-star {
+  width: 26px;
+  height: 26px;
+  fill: var(--gold);
+  filter: drop-shadow(0 0 12px var(--gold));
+  animation: star 4s ease-in-out infinite;
+}
+
+@keyframes star {
+  0%, 100% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(45deg) scale(1.15); }
+}
+
+.signoff-title {
+  margin-top: 18px;
+  font: 400 clamp(40px, 6vw, 88px)/1 var(--title);
+  letter-spacing: -.02em;
+  background: linear-gradient(100deg, #fff8ea 0%, var(--gold) 35%, #fff 50%, var(--gold) 65%, #fff8ea 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 8s ease-in-out infinite;
+}
+
+.signoff-name {
+  margin-top: 12px;
+  color: var(--soft);
+  font: 400 clamp(20px, 2vw, 26px)/1 var(--title);
+}
+
+.signoff-name::before {
+  content: "— ";
 }
 
 .countdown-note {
@@ -2305,6 +2425,11 @@ h1, h2, p, figure {
   .island {
     top: auto;
     bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  /* Laisse la place au lecteur sous le pied de page */
+  .footer {
+    margin-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 }
 

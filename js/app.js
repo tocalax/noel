@@ -739,6 +739,49 @@
   setInterval(tickCountdown, 1000);
 
   /* ---------------------------------------------------------------
+   * Guirlande lumineuse au-dessus du compte à rebours
+   * ------------------------------------------------------------- */
+  const garland = document.querySelector(".garland");
+  const bulbColors = ["#f4d79b", "#ff5a6a", "#6f95ff", "#5fd08f", "#fff3d6"];
+  function drawGarland() {
+    const w = garland.clientWidth;
+    if (!w) return;
+    const hooks = Math.max(3, Math.round(w / 260));
+    const span = w / hooks;
+    const sag = Math.min(46, span * 0.2);
+    const top = 6;
+    let wire = "";
+    let bulbs = "";
+    let n = 0;
+    for (let h = 0; h < hooks; h++) {
+      const x0 = h * span, x1 = x0 + span;
+      wire += `M${x0},${top} Q${x0 + span / 2},${top + sag * 2} ${x1},${top}`;
+      const count = Math.max(3, Math.round(span / 52));
+      for (let k = 1; k <= count; k++) {
+        const t = k / (count + 1);
+        const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + span / 2) + t * t * x1;
+        const y = (1 - t) * (1 - t) * top + 2 * (1 - t) * t * (top + sag * 2) + t * t * top;
+        const color = bulbColors[n % bulbColors.length];
+        const delay = `${((n * 0.37) % 3.2).toFixed(2)}s`;
+        bulbs += `<g class="bulb" style="--delay:-${delay}">
+          <ellipse class="bulb-glow" cx="${x}" cy="${y + 13}" rx="11" ry="13" fill="${color}"/>
+          <rect x="${x - 3}" y="${y}" width="6" height="5" rx="1" fill="#3a4560"/>
+          <ellipse cx="${x}" cy="${y + 12}" rx="5" ry="7.5" fill="${color}"/>
+          <ellipse cx="${x - 1.6}" cy="${y + 9.5}" rx="1.4" ry="2.4" fill="#fff" opacity=".7"/>
+        </g>`;
+        n++;
+      }
+    }
+    garland.innerHTML = `<svg viewBox="0 0 ${w} 110" preserveAspectRatio="none"><path class="wire" d="${wire}"/>${bulbs}</svg>`;
+  }
+  drawGarland();
+  let garlandTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(garlandTimer);
+    garlandTimer = setTimeout(drawGarland, 150);
+  });
+
+  /* ---------------------------------------------------------------
    * Visionneuse
    * ------------------------------------------------------------- */
   const consoleLightbox = document.querySelector(".console-lightbox");
