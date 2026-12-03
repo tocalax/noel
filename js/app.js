@@ -214,8 +214,8 @@
     if (themeAudio.muted || themeAudio.volume === 0) {
       themeAudio.muted = false;
       if (themeAudio.volume === 0) {
-        themeAudio.volume = 0.25;
-        themeVolume.value = "25";
+        themeAudio.volume = 0.1;
+        themeVolume.value = "10";
       }
     } else {
       themeAudio.muted = true;
@@ -265,7 +265,7 @@
     }
   }
 
-  themeAudio.volume = 0.25;
+  themeAudio.volume = 0.1;
   loadTrack(0, false);
   syncThemeVolume();
   island.hidden = false;

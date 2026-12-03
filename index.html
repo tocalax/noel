@@ -23,17 +23,17 @@
   <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="stylesheet" href="style.css?v=premium-10">
+  <link rel="stylesheet" href="style.css?v=premium-11">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
   <script>
     document.documentElement.classList.add("js", "is-loading");
     try { if (sessionStorage.getItem("noel-vortex") === "1") document.documentElement.classList.add("vortex-arriving"); } catch (e) {}
   </script>
-  <script src="js/vortex.js?v=premium-10" defer></script>
-  <script src="js/app.js?v=premium-10" defer></script>
-  <script src="particles.js?v=premium-10" defer></script>
-  <script src="js/extras.js?v=premium-10" defer></script>
-  <script type="module" src="js/gift3d.js?v=premium-10"></script>
+  <script src="js/vortex.js?v=premium-11" defer></script>
+  <script src="js/app.js?v=premium-11" defer></script>
+  <script src="particles.js?v=premium-11" defer></script>
+  <script src="js/extras.js?v=premium-11" defer></script>
+  <script type="module" src="js/gift3d.js?v=premium-11"></script>
 </head>
 <body>
   <div class="loader" aria-hidden="true">
@@ -340,8 +340,8 @@
             <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 9h4l5-4v14l-5-4H4z"/></svg>
             <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
-          <input id="theme-volume" type="range" min="0" max="100" value="25" step="1" aria-label="Volume">
-          <output id="theme-volume-value" for="theme-volume">25 %</output>
+          <input id="theme-volume" type="range" min="0" max="100" value="10" step="1" aria-label="Volume">
+          <output id="theme-volume-value" for="theme-volume">10 %</output>
         </div>
 
         <ul class="island-tracks" aria-label="Choisir une musique"></ul>
