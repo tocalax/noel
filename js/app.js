@@ -486,6 +486,8 @@
       scrollQueued = false;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       progress.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+      // Bouton flottant « PS5 ↑ » : visible une fois la section PS5 dépassée
+      page.classList.toggle("show-fab", hero.getBoundingClientRect().bottom < window.innerHeight * 0.35);
       updateNav();
       if (reducedMotion.matches) return;
       const vh = window.innerHeight;

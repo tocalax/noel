@@ -47,6 +47,7 @@
 }
 
 html {
+  overflow-x: hidden;
   scroll-padding-top: var(--navigation-height);
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
@@ -3473,4 +3474,70 @@ html:has(.console-lightbox[open]) {
 .page-offres .home .back-arrow {
   display: inline-block;
   font-size: 18px;
+}
+
+/* La zone des boutons de l'intro ne doit pas bloquer le toucher sur le cadeau */
+.intro-actions {
+  pointer-events: none !important;
+}
+
+.intro-actions > * {
+  pointer-events: auto;
+}
+
+/* Bouton flottant pour remonter à la PS5 */
+.fab-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 44;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--glass-stroke);
+  border-radius: 999px;
+  background: rgb(14 22 40 / .82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: 0 12px 30px -10px #000, 0 0 24px -12px var(--ps-blue);
+  opacity: 0;
+  transform: translateY(16px) scale(.9);
+  pointer-events: none;
+  transition: opacity .35s ease, transform .5s var(--ease-spring), border-color .3s ease;
+}
+
+.show-fab .fab-top {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.fab-top:hover {
+  border-color: rgb(169 202 255 / .45);
+}
+
+.fab-top svg {
+  width: 17px;
+  height: 17px;
+  transition: transform .35s var(--ease-spring);
+}
+
+.fab-top:hover svg {
+  transform: translateY(-3px);
+}
+
+.is-opening-gift .fab-top {
+  opacity: 0;
+}
+
+/* Rien ne doit élargir la page sur téléphone (bandeau penché, cases qui tombent…) */
+@supports (overflow: clip) {
+  html {
+    overflow-x: clip;
+  }
 }

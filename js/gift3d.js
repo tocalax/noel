@@ -327,8 +327,14 @@ function init() {
     pointer.set(0, 0);
     ndc.set(9, 9);
   });
-  canvas.addEventListener("click", () => {
-    if (hovering) document.querySelector(".intro-cta")?.click();
+  // Clic ou toucher : on vérifie directement si le paquet est sous le doigt
+  // (sur téléphone il n'y a pas de survol avant le toucher).
+  canvas.addEventListener("click", (event) => {
+    if (opening) return;
+    const r = canvas.getBoundingClientRect();
+    const tap = new THREE.Vector2(((event.clientX - r.left) / r.width) * 2 - 1, -(((event.clientY - r.top) / r.height) * 2 - 1));
+    raycaster.setFromCamera(tap, camera);
+    if (raycaster.intersectObject(gift, true).length > 0) document.querySelector(".intro-cta")?.click();
   });
 
   // ---------- Ouverture ----------
