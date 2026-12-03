@@ -598,8 +598,7 @@
     const W = 1194, H = 674;
     const pct = (v, total) => `${((v / total) * 100).toFixed(3)}%`;
     // Cases de l'illustration (polygones en pixels), dans l'ordre de chute choisi par Axel.
-    // Les cases utilisent une version de l'image où la zone sous le logo est reconstituée :
-    // elles arrivent entières, et le logo vient se poser par-dessus.
+    // Les cases portent le logo en filigrane (sombre et discret) ; le vrai logo s'allume ensuite par-dessus.
     const panels = [
       [[0, 0], [246, 0], [246, 301], [0, 301]],                                     // 1 hélicoptère
       [[947, 356], [1194, 356], [1194, 674], [947, 674]],                           // 2 la moto
@@ -618,7 +617,7 @@
     build.className = "gta-build";
     build.setAttribute("aria-hidden", "true");
     build.style.setProperty("--art", `url("${art.getAttribute("src")}")`);
-    build.style.setProperty("--cases", 'url("assets/gta-build/cases.webp")');
+    build.style.setProperty("--cases", 'url("assets/gta-build/cases-filigrane.webp")');
     const logoBox = document.createElement("div");
     logoBox.className = "gta-logo";
 
@@ -644,13 +643,13 @@
     artWrap.append(build);
     artWrap.classList.add("is-armed");
     // Précharge l'image des cases pour qu'elle soit prête au moment de la chute.
-    new Image().src = "assets/gta-build/cases.webp";
+    new Image().src = "assets/gta-build/cases-filigrane.webp";
 
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     async function run() {
       artWrap.classList.add("is-building");
-      const STEP = 420, FALL = 950;
+      const STEP = 650, FALL = 1300;
       const falls = panelEls.map((el, i) => {
         const side = i % 2 ? 1 : -1;
         const anim = el.animate([
@@ -666,17 +665,17 @@
         // Petite secousse à chaque impact
         setTimeout(() => build.animate(
           [{ translate: "0 0" }, { translate: "0 5px" }, { translate: "0 -2px" }, { translate: "0 0" }],
-          { duration: 260, easing: "ease-out" }
+          { duration: 320, easing: "ease-out" }
         ), i * STEP + FALL * 0.72);
         return anim.finished;
       });
       await Promise.all(falls);
-      await wait(300);
+      await wait(500);
 
       const rises = logoEls.map(({ el, top, bottom }, i) => el.animate([
-        { clipPath: `inset(${pct(bottom, H)} 0 0 0)`, transform: "translateY(26px) scale(1.04)", filter: "brightness(2) saturate(1.3)" },
-        { clipPath: `inset(${pct(top - 8, H)} 0 0 0)`, transform: "translateY(0) scale(1)", filter: "brightness(1) saturate(1)" },
-      ], { duration: 1200, delay: i * 750, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" }).finished);
+        { clipPath: `inset(${pct(bottom, H)} 0 0 0)`, filter: "brightness(2.1) saturate(1.3)" },
+        { clipPath: `inset(${pct(top - 8, H)} 0 0 0)`, filter: "brightness(1) saturate(1)" },
+      ], { duration: 1500, delay: i * 1000, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" }).finished);
       await Promise.all(rises);
 
       // L'image d'origine reprend la main, sans raccord visible.

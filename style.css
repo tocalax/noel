@@ -1242,7 +1242,7 @@ h1, h2, p, figure {
 .gta-logo {
   position: absolute;
   inset: 0;
-  filter: drop-shadow(0 14px 22px rgb(20 0 40 / .55));
+  filter: drop-shadow(0 0 18px rgb(255 120 190 / .45));
 }
 
 .gta-layer--logo {
