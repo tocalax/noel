@@ -23,14 +23,23 @@
   <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="stylesheet" href="style.css?v=premium-8">
+  <link rel="stylesheet" href="style.css?v=premium-9">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
-  <script>document.documentElement.classList.add("js");</script>
-  <script src="js/app.js?v=premium-8" defer></script>
-  <script src="particles.js?v=premium-8" defer></script>
-  <script type="module" src="js/gift3d.js?v=premium-8"></script>
+  <script>document.documentElement.classList.add("js", "is-loading");</script>
+  <script src="js/app.js?v=premium-9" defer></script>
+  <script src="particles.js?v=premium-9" defer></script>
+  <script src="js/extras.js?v=premium-9" defer></script>
+  <script type="module" src="js/gift3d.js?v=premium-9"></script>
 </head>
 <body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <img class="loader-icon" src="assets/icone-noel.png" width="44" height="44" alt="">
+      <p class="loader-title">Noël <em>2026</em></p>
+      <div class="loader-bar"><span></span></div>
+      <p class="loader-count"><span class="loader-percent">00</span>&nbsp;%</p>
+    </div>
+  </div>
   <canvas class="svp-particles" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor-glow" aria-hidden="true"></div>
@@ -51,7 +60,7 @@
         </h1>
         <p class="intro-sub">Un seul vœu cette année. Il est dans le paquet.</p>
         <div class="intro-actions">
-          <a class="button button--glow intro-cta magnetic" href="#ps5">
+          <a class="button button--glow intro-cta magnetic" href="#ps5" data-cursor="Ouvrir">
             <span class="button-label">Ouvrir le cadeau</span>
             <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.6L19.5 9l-5.7 1.4L12 16l-1.8-5.6L4.5 9l5.7-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
           </a>
@@ -97,7 +106,7 @@
           <div class="console-stage" data-reveal data-reveal-delay="2">
             <div class="console-glow" aria-hidden="true"></div>
             <div class="console-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-            <a class="console-zoom console-main tilt" href="assets/ps5-slim-trois-quarts-hd.webp" data-tilt="14">
+            <a data-cursor="Zoom" class="console-zoom console-main tilt" href="assets/ps5-slim-trois-quarts-hd.webp" data-tilt="14">
               <img class="hero-console" src="assets/ps5-slim-trois-quarts-hd.webp" width="2043" height="1569"
                 fetchpriority="high" decoding="async" alt="PS5 Slim avec lecteur de disque et manette DualSense, vue de trois quarts">
               <span class="console-glare" aria-hidden="true"></span>
@@ -105,12 +114,12 @@
             <div class="console-floor" aria-hidden="true"></div>
           </div>
           <div class="console-gallery-details">
-            <a class="console-zoom thumb tilt" href="assets/ps5-slim-console-hd.webp" data-tilt="10" data-reveal data-reveal-delay="4">
+            <a data-cursor="Zoom" class="console-zoom thumb tilt" href="assets/ps5-slim-console-hd.webp" data-tilt="10" data-reveal data-reveal-delay="4">
               <img src="assets/ps5-slim-console-hd.webp" width="1490" height="1546" decoding="async" loading="lazy"
                 alt="PS5 Slim debout à côté de sa manette">
               <span class="thumb-label" aria-hidden="true">Verticale</span>
             </a>
-            <a class="console-zoom thumb tilt" href="assets/ps5-slim-carton-hd.webp" data-tilt="10" data-reveal data-reveal-delay="5">
+            <a data-cursor="Zoom" class="console-zoom thumb tilt" href="assets/ps5-slim-carton-hd.webp" data-tilt="10" data-reveal data-reveal-delay="5">
               <img src="assets/ps5-slim-carton-hd.webp" width="2115" height="1539" decoding="async" loading="lazy"
                 alt="Carton PlayStation 5 Slim avec lecteur de disque">
               <span class="thumb-label" aria-hidden="true">Le carton</span>
@@ -180,7 +189,7 @@
       <h2 id="offres-titre" class="split">Ce que j’ai trouvé d’intéressant</h2>
       <ul class="offer-list">
         <li data-reveal data-reveal-delay="2">
-          <a class="offer offer--retail" href="https://www.carrefour.fr/p/console-ps5-slim-sony-0711719577171" target="_blank" rel="noopener noreferrer">
+          <a data-cursor="Voir" class="offer offer--retail" href="https://www.carrefour.fr/p/console-ps5-slim-sony-0711719577171" target="_blank" rel="noopener noreferrer">
             <span class="offer-spot" aria-hidden="true"></span>
             <span class="offer-thumb"><img class="offer-image" src="assets/ps5-slim-thumb.png" width="96" height="107" alt="" loading="lazy"></span>
             <span class="offer-product">
@@ -195,7 +204,7 @@
           </a>
         </li>
         <li data-reveal data-reveal-delay="3">
-          <a class="offer" href="https://www.backmarket.fr/fr-fr/p/playstation-5-slim" target="_blank" rel="noopener noreferrer">
+          <a data-cursor="Voir" class="offer" href="https://www.backmarket.fr/fr-fr/p/playstation-5-slim" target="_blank" rel="noopener noreferrer">
             <span class="offer-spot" aria-hidden="true"></span>
             <span class="offer-thumb"><img class="offer-image" src="assets/ps5-slim-thumb.png" width="96" height="107" alt="" loading="lazy"></span>
             <span class="offer-product">
@@ -211,7 +220,7 @@
           </a>
         </li>
         <li data-reveal data-reveal-delay="4">
-          <a class="offer offer--watch" href="https://direct.playstation.com/fr-fr/buy-consoles/certified-refurbished-playstation5-console-model-group-slim" target="_blank" rel="noopener noreferrer">
+          <a data-cursor="Voir" class="offer offer--watch" href="https://direct.playstation.com/fr-fr/buy-consoles/certified-refurbished-playstation5-console-model-group-slim" target="_blank" rel="noopener noreferrer">
             <span class="offer-spot" aria-hidden="true"></span>
             <span class="offer-thumb"><img class="offer-image" src="assets/ps5-slim-thumb.png" width="96" height="107" alt="" loading="lazy"></span>
             <span class="offer-product">
@@ -249,6 +258,10 @@
           <svg class="signoff-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>
           <p class="signoff-title">Merci, et joyeux Noël.</p>
           <p class="signoff-name">Axel</p>
+          <button class="button share-button magnetic" type="button">
+            Partager ma liste
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
       </div>
     </section>
