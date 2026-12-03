@@ -597,12 +597,19 @@
 
     const W = 1194, H = 674;
     const pct = (v, total) => `${((v / total) * 100).toFixed(3)}%`;
-    // Cases de l'illustration [gauche, haut, droite, bas] en pixels, dans l'ordre de chute.
+    // Cases de l'illustration [gauche, haut, droite, bas] en pixels, dans l'ordre de chute (numéros d'Axel).
     const panels = [
-      [246, 0, 606, 384], [606, 0, 947, 268], [0, 0, 246, 301],
-      [742, 268, 947, 674], [947, 0, 1194, 356], [246, 384, 507, 674],
-      [0, 301, 246, 674], [507, 384, 742, 674], [947, 356, 1194, 674],
+      [0, 0, 246, 301],      // 1 hélicoptère
+      [947, 356, 1194, 674], // 2 la moto
+      [246, 0, 606, 384],    // 3 le couple
+      [246, 384, 507, 674],  // 4 la voiture
+      [0, 301, 246, 674],    // 5 la plage
+      [947, 0, 1194, 356],   // 6 l'homme au fusil
+      [606, 0, 947, 268],    // 7 le bateau
+      [742, 268, 947, 674],  // 8 l'homme aux lunettes
+      [507, 384, 742, 674],  // 9 l'alligator
     ];
+
     // Le V, puis le I, puis « grand theft auto » : [masque, haut, bas]
     const logo = [["mask-v", 213, 519], ["mask-i", 213, 521], ["mask-titre", 238, 470]];
 
@@ -640,29 +647,33 @@
 
     async function run() {
       artWrap.classList.add("is-building");
-      const STEP = 150, FALL = 820;
+      const STEP = 420, FALL = 950;
       const falls = panelEls.map((el, i) => {
         const side = i % 2 ? 1 : -1;
         const anim = el.animate([
-          { transform: `perspective(1000px) translate3d(${side * (18 + i * 4)}px, ${-30 - (i % 3) * 14}px, 620px) rotateX(-16deg) rotateZ(${side * (4 + (i % 4) * 2)}deg)`, opacity: 0, filter: "blur(14px) brightness(1.7)" },
-          { opacity: 1, offset: 0.3 },
-          { transform: "perspective(1000px) translate3d(0, 0, -16px) rotateX(0) rotateZ(0)", filter: "blur(0) brightness(1.18)", offset: 0.78 },
+          // La case arrive de devant l'écran, grossie et penchée…
+          { transform: `perspective(1000px) translate3d(${side * 40}px, -50px, 760px) rotateX(-22deg) rotateZ(${side * 9}deg)`, opacity: 0, filter: "blur(5px) brightness(1.5)", easing: "cubic-bezier(.55, 0, .95, .45)" },
+          { opacity: 1, offset: 0.12, easing: "cubic-bezier(.55, 0, .95, .45)" },
+          // …tombe et s'écrase sur l'image…
+          { transform: "perspective(1000px) translate3d(0, 0, -24px) rotateX(0) rotateZ(0)", filter: "blur(0) brightness(1.25)", offset: 0.72, easing: "cubic-bezier(.2, .8, .3, 1)" },
+          // …puis rebondit légèrement en place.
+          { transform: "perspective(1000px) translate3d(0, 0, 6px)", offset: 0.86 },
           { transform: "perspective(1000px) translate3d(0, 0, 0)", opacity: 1, filter: "blur(0) brightness(1)" },
-        ], { duration: FALL, delay: i * STEP, easing: "cubic-bezier(.5, 0, .25, 1)", fill: "both" });
+        ], { duration: FALL, delay: i * STEP, fill: "both" });
         // Petite secousse à chaque impact
         setTimeout(() => build.animate(
-          [{ translate: "0 0" }, { translate: "0 4px" }, { translate: "0 -1.5px" }, { translate: "0 0" }],
-          { duration: 230, easing: "ease-out" }
-        ), i * STEP + FALL * 0.78);
+          [{ translate: "0 0" }, { translate: "0 5px" }, { translate: "0 -2px" }, { translate: "0 0" }],
+          { duration: 260, easing: "ease-out" }
+        ), i * STEP + FALL * 0.72);
         return anim.finished;
       });
       await Promise.all(falls);
-      await wait(120);
+      await wait(300);
 
       const rises = logoEls.map(({ el, top, bottom }, i) => el.animate([
         { clipPath: `inset(${pct(bottom, H)} 0 0 0)`, transform: "translateY(22px)", filter: "brightness(2.2) saturate(1.3)" },
         { clipPath: `inset(${pct(top - 6, H)} 0 0 0)`, transform: "translateY(0)", filter: "brightness(1) saturate(1)" },
-      ], { duration: 900, delay: i * 520, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" }).finished);
+      ], { duration: 1200, delay: i * 750, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" }).finished);
       await Promise.all(rises);
 
       // L'image d'origine reprend la main, sans raccord visible.
@@ -674,11 +685,12 @@
       artWrap.classList.remove("is-building");
     }
 
+    // On attend que l'illustration soit bien à l'écran (et le cadre apparu) avant de lancer la chute.
     const trigger = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       trigger.disconnect();
-      run();
-    }, { threshold: 0.35 });
+      setTimeout(run, 450);
+    }, { threshold: 0.6 });
     trigger.observe(artWrap);
   })();
 
