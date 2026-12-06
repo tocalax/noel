@@ -89,12 +89,13 @@
     }
 
     /* -------------------------------------------------------------
-     * GTA VI : le boîtier fait un tour complet en défilant
+     * GTA VI : le boîtier pivote un peu en défilant
+     * (sans jamais montrer le dos, qui n'est qu'un aplat bleu)
      * ----------------------------------------------------------- */
     const caseBody = document.querySelector(".case3d-body");
     if (caseBody) {
-      gsap.fromTo(caseBody, { "--spin": "-360deg" }, {
-        "--spin": "0deg", ease: "none",
+      gsap.fromTo(caseBody, { "--spin": "25deg" }, {
+        "--spin": "0deg", ease: "power1.out",
         scrollTrigger: { trigger: ".gta-scene", start: "top bottom", end: "bottom 40%", scrub: 1 },
       });
     }
