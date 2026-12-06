@@ -3541,3 +3541,11 @@ html:has(.console-lightbox[open]) {
     overflow-x: clip;
   }
 }
+
+.tag--official { background: rgb(255 255 255 / .1); color: #fff; }
+
+.deal-old {
+  margin-right: 6px;
+  color: #7c879c;
+  font-size: .5em;
+}
