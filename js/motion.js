@@ -181,7 +181,13 @@
      * ----------------------------------------------------------- */
     const name = document.querySelector(".signoff-name");
     if (name && window.SplitText) {
-      const split = SplitText.create(name, { type: "chars", aria: "auto" });
+      // Les lettres sont masquées aux lecteurs d'écran, qui lisent « Axel » d'un bloc.
+      const label = name.textContent.trim();
+      const split = SplitText.create(name, { type: "chars", aria: "hidden" });
+      const spoken = document.createElement("span");
+      spoken.className = "visually-hidden";
+      spoken.textContent = label;
+      name.append(spoken);
       gsap.from(split.chars, {
         y: "0.6em",
         rotation: -14,
