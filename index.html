@@ -23,7 +23,7 @@
   <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="stylesheet" href="style.css?v=premium-13">
+  <link rel="stylesheet" href="style.css?v=premium-16">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
   <script>
     document.documentElement.classList.add("js", "is-loading");
@@ -36,7 +36,7 @@
   <script src="vendor/gsap.min.js?v=3.15.1" defer></script>
   <script src="vendor/ScrollTrigger.min.js?v=3.15.1" defer></script>
   <script src="vendor/SplitText.min.js?v=3.15.1" defer></script>
-  <script src="js/motion.js?v=premium-14" defer></script>
+  <script src="js/motion.js?v=premium-16" defer></script>
   <script type="module" src="js/gift3d.js?v=premium-13"></script>
 </head>
 <body>
@@ -144,6 +144,18 @@
         <span>PS5</span><i>✦</i><span class="pink">GTA VI</span><i>✦</i><span>Noël 2026</span><i>✦</i><span class="script">s’il vous plaît</span><i>✦</i>
       </div>
     </div>
+
+    <!-- Transition animée vers GTA VI (GSAP) -->
+    <section class="zoom-interlude" aria-hidden="true">
+      <div class="zi-stage">
+        <div class="zi-glow"></div>
+        <p class="zi-kicker">Et surtout, pour jouer à…</p>
+        <p class="zi-big"><span class="zi-v">V</span><span class="zi-i">I</span></p>
+        <p class="zi-hint">Continue de descendre</p>
+        <div class="zi-flood"></div>
+        <div class="zi-fade"></div>
+      </div>
+    </section>
 
     <!-- GTA VI -->
     <section class="gta" id="gta" aria-labelledby="gta-titre" tabindex="-1">

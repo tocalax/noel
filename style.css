@@ -3549,3 +3549,105 @@ html:has(.console-lightbox[open]) {
   color: #7c879c;
   font-size: .5em;
 }
+
+/* ------------------------------------------------------------------
+ * Transition « VI » (GSAP) : n'existe que si les animations tournent
+ * ---------------------------------------------------------------- */
+.zoom-interlude {
+  display: none;
+}
+
+.has-gsap .zoom-interlude {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.zi-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 60%, #1d1631 0%, var(--page) 70%);
+}
+
+.zi-glow {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: min(90vw, 900px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 111 168 / .35), rgb(199 125 255 / .15) 55%, transparent);
+  filter: blur(40px);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.zi-kicker {
+  position: relative;
+  color: var(--soft, #c9d6ee);
+  font: 400 clamp(22px, 3vw, 40px)/1.1 var(--title);
+  letter-spacing: -.01em;
+  text-align: center;
+}
+
+.zi-big {
+  position: relative;
+  margin: 0;
+  font: 400 clamp(180px, 42vw, 560px)/.8 var(--title);
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.zi-big span {
+  display: inline-block;
+  background: var(--vice);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.zi-big .zi-i {
+  letter-spacing: 0;
+}
+
+.zi-flood {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #ff9fd0, #ff6fa8 45%, #c77dff);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zi-hint {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  color: var(--soft, #c9d6ee);
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: .7;
+}
+
+.zi-fade {
+  position: absolute;
+  inset: 0;
+  background: #1a1530;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Le boîtier GTA tourne avec le défilement (variable animée par GSAP) */
+.has-gsap .case3d-body {
+  transform:
+    rotateX(calc(8deg + var(--sy) * -16deg))
+    rotateY(calc(40deg - var(--p) * 50deg + var(--sx) * 36deg + var(--spin, 0deg)));
+}

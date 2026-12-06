@@ -10,7 +10,113 @@
   const mm = gsap.matchMedia();
 
   // Rien de tout ça pour ceux qui ont demandé moins d'animations.
+  ScrollTrigger.config({ ignoreMobileResize: true });
+
   mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const root = document.documentElement;
+    root.classList.add("has-gsap");
+
+    /* -------------------------------------------------------------
+     * PS5 : la console arrive en tournant pendant qu'on descend
+     * ----------------------------------------------------------- */
+    const consoleImg = document.querySelector(".hero-console");
+    if (consoleImg) {
+      gsap.fromTo(consoleImg,
+        { scale: 0.55, rotation: -16, xPercent: 18, autoAlpha: 0.2 },
+        {
+          scale: 1, rotation: 0, xPercent: 0, autoAlpha: 1, ease: "power2.out",
+          scrollTrigger: { trigger: ".hero", start: "top bottom", end: "top 15%", scrub: 0.8 },
+        });
+    }
+
+    /* -------------------------------------------------------------
+     * Transition « VI » : la page s'arrête, le V s'en va,
+     * et on plonge dans le I jusqu'à la section GTA VI
+     * ----------------------------------------------------------- */
+    const interlude = document.querySelector(".zoom-interlude");
+    if (interlude) {
+      const big = interlude.querySelector(".zi-big");
+      const v = interlude.querySelector(".zi-v");
+      const i = interlude.querySelector(".zi-i");
+      // On vise le centre réel du trait du I (mesuré sur la police, pas sur la boîte)
+      const ctx = document.createElement("canvas").getContext("2d");
+      const setOrigin = () => {
+        const cs = getComputedStyle(i);
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const m = ctx.measureText("I");
+        const inkCenter = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+        const x = i.offsetLeft + (Number.isFinite(inkCenter) && inkCenter > 0 ? inkCenter : i.offsetWidth / 2);
+        gsap.set(big, { transformOrigin: `${x}px ${i.offsetTop + i.offsetHeight * 0.52}px` });
+      };
+      if (document.fonts) document.fonts.ready.then(setOrigin);
+      // Assez gros pour que le trait du I recouvre tout l'écran
+      const zoom = () => {
+        const stroke = parseFloat(getComputedStyle(big).fontSize) * 0.07;
+        return Math.max(20, (Math.max(innerWidth, innerHeight) * 1.4) / stroke);
+      };
+      setOrigin();
+      ScrollTrigger.addEventListener("refreshInit", setOrigin);
+
+      // Approche : les lettres montent et grandissent avant l'arrêt
+      gsap.fromTo(big, { scale: 0.5, y: 120, autoAlpha: 0 }, {
+        scale: 1, y: 0, autoAlpha: 1, ease: "power2.out", immediateRender: true,
+        scrollTrigger: { trigger: interlude, start: "top bottom", end: "top top", scrub: 0.6 },
+      });
+      gsap.from(".zi-kicker", {
+        y: 60, autoAlpha: 0, ease: "power2.out",
+        scrollTrigger: { trigger: interlude, start: "top 80%", end: "top 20%", scrub: 0.6 },
+      });
+
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: interlude,
+          start: "top top",
+          end: "+=170%",
+          pin: ".zi-stage",
+          scrub: 0.7,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.to(".zi-kicker", { y: -80, autoAlpha: 0, duration: 0.2 }, 0)
+        .to(".zi-hint", { autoAlpha: 0, duration: 0.1 }, 0)
+        .to(v, { xPercent: -160, rotation: -25, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 0.05)
+        .to(big, { scale: zoom, duration: 0.8, ease: "power3.in" }, 0.12)
+        .to(".zi-glow", { scale: 3, autoAlpha: 0, duration: 0.6 }, 0.12)
+        .to(".zi-flood", { autoAlpha: 1, duration: 0.16 }, 0.5)
+        .to(".zi-fade", { autoAlpha: 1, duration: 0.2 }, 0.8);
+    }
+
+    /* -------------------------------------------------------------
+     * GTA VI : le boîtier fait un tour complet en défilant
+     * ----------------------------------------------------------- */
+    const caseBody = document.querySelector(".case3d-body");
+    if (caseBody) {
+      gsap.fromTo(caseBody, { "--spin": "-360deg" }, {
+        "--spin": "0deg", ease: "none",
+        scrollTrigger: { trigger: ".gta-scene", start: "top bottom", end: "bottom 40%", scrub: 1 },
+      });
+    }
+
+    /* -------------------------------------------------------------
+     * Offres : les cartes arrivent de chaque côté, de biais
+     * ----------------------------------------------------------- */
+    const offers = gsap.utils.toArray(".offer-list > li");
+    offers.forEach((li, n) => {
+      li.removeAttribute("data-reveal");
+      gsap.from(li, {
+        xPercent: n % 2 ? 70 : -70,
+        rotation: n % 2 ? 7 : -7,
+        autoAlpha: 0,
+        duration: 1,
+        ease: "power4.out",
+        scrollTrigger: { trigger: li, start: "top 92%", once: true },
+        onComplete() { gsap.set(li, { clearProps: "transform,opacity,visibility" }); },
+      });
+    });
+    const offersWrap = document.querySelector(".offers");
+    if (offersWrap) offersWrap.style.overflowX = "clip";
 
     /* -------------------------------------------------------------
      * PS5 : les trois atouts arrivent l'un après l'autre
@@ -104,6 +210,10 @@
         },
       });
     }
+
+    return () => {
+      root.classList.remove("has-gsap");
+    };
   });
 
   // Les polices et le chargeur changent la hauteur de la page : on recalcule.
