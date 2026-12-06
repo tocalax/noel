@@ -601,7 +601,7 @@ h1, h2, p, figure {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgb(10 17 32 / .66);
+  background: rgb(10 17 32 / .9);
   backdrop-filter: blur(16px) saturate(1.5);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
   box-shadow: inset 0 -1px rgb(169 202 255 / .1);
@@ -3650,4 +3650,57 @@ html:has(.console-lightbox[open]) {
   transform:
     rotateX(calc(8deg + var(--sy) * -16deg))
     rotateY(calc(40deg - var(--p) * 50deg + var(--sx) * 36deg + var(--spin, 0deg)));
+}
+
+/* Offres (page « Plus d'offres ») : GSAP gère l'apparition des cartes */
+.has-gsap.js .deal:not(.is-in) .deal-card {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.has-gsap.js .deal .deal-card {
+  transition: border-color .3s ease, box-shadow .5s ease;
+}
+
+.has-gsap.js .deal .deal-card.gsap-done {
+  transition: border-color .3s ease, box-shadow .5s ease, transform .5s var(--ease-out);
+}
+
+/* Cartes d'offres de l'accueil sur téléphone : le prix passe sous le nom
+   pour que le titre garde toute la largeur */
+@media (max-width: 560px) {
+  .offer {
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: start;
+    row-gap: 10px;
+  }
+
+  .offer-thumb {
+    grid-row: span 2;
+    align-self: center;
+  }
+
+  .offer-value {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    text-align: left;
+  }
+
+  .offer-from {
+    margin: 0;
+  }
+}
+
+@media (max-width: 365px) {
+  .offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offer-value {
+    grid-column: 1;
+  }
 }
